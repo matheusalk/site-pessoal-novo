@@ -329,6 +329,91 @@ ul{list-style:none}
 .platforms-mosaic,.fase-loop-outer,.testimonials-carousel-wrap{touch-action:pan-y}
 .servicos-scene{touch-action:none}
 </style>
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;
+n.push=n;
+n.loaded=!0;
+n.version='2.0';
+n.queue=[];
+t=b.createElement(e);
+t.async=!0;
+t.src=v;
+s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s);
+}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+
+fbq('init', '1603155664569802');
+fbq('track', 'PageView');
+</script>
+
+<noscript>
+<img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1603155664569802&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel Code -->
+
+<!-- Eventos Personalizados -->
+<script>
+(function(){
+
+    // ==========================
+    // Scroll 50% e 100%
+    // ==========================
+    let scroll50Sent = false;
+    let scroll100Sent = false;
+
+    window.addEventListener('scroll', function () {
+
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const windowHeight = window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+
+        const percent = ((scrollTop + windowHeight) / documentHeight) * 100;
+
+        if (!scroll50Sent && percent >= 50) {
+            scroll50Sent = true;
+            fbq('trackCustom', 'Scroll50');
+        }
+
+        if (!scroll100Sent && percent >= 99) {
+            scroll100Sent = true;
+            fbq('trackCustom', 'Scroll100');
+        }
+
+    });
+
+    // ==========================
+    // Clique no WhatsApp
+    // ==========================
+    document.addEventListener('click', function(e){
+
+        const link = e.target.closest('a');
+
+        if(!link) return;
+
+        const href = link.href || '';
+
+        if(
+            href.includes('wa.me') ||
+            href.includes('api.whatsapp.com') ||
+            href.includes('web.whatsapp.com') ||
+            href.includes('whatsapp://')
+        ){
+            fbq('trackCustom', 'ClickWhatsApp', {
+                url: href
+            });
+        }
+
+    });
+
+})();
+</script>
 </head>
 <body>
 <!-- HEADER -->
