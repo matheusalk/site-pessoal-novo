@@ -1,5 +1,5 @@
 // Site do Matheus Falkoski: a rolagem conduz os palcos presos, as fotos e o pó.
-import { criarPo } from './po.js?v=23';
+import { criarPo } from './po.js?v=24';
 
 const q = (s, r = document) => r.querySelector(s), qa = (s, r = document) => [...r.querySelectorAll(s)];
 const html = document.documentElement;
@@ -196,7 +196,7 @@ document.fonts?.ready.then(medirTudo); addEventListener('load', medirTudo); addE
 
 // o retrato é uma imagem comum, inteira desde o carregamento. O pó só assume quando a rolagem começa, no mesmo lugar e com a mesma cor
 let quadros0 = 0;
-const abrir = async n => { const i = new Image(); i.src = `assets/retrato-${n}${cel ? '-cel' : ''}.webp?v=23`; await i.decode(); return i; };
+const abrir = async n => { const i = new Image(); i.src = `assets/retrato-${n}${cel ? '-cel' : ''}.webp?v=24`; await i.decode(); return i; };
 criarPo({
   palco, cv: q('.po', palco), cel, reduzido, N: cel ? 70000 : 200000,
   ativo() {
@@ -222,12 +222,23 @@ let comNumeros; const numeros = () => comNumeros ||= (async () => { poMetodo = a
   estado: () => ({ f: fMetodo })
 }); eCena.classList.add('compo'); })();
 perto(jornada, numeros);
+// logo do final: sempre entre o cabeçalho e o texto. Se faltar altura, ela diminui em vez de encostar na frase
+function caixaFinal(w, h, raz) {
+  const est = w < 900, teto = 78, piso = fTexto.offsetTop - Math.max(16, h * .035), livre = Math.max(40, piso - teto);
+  const lw = Math.min(w * (est ? .7 : .4), 680, livre / raz), meia = lw * raz / 2;
+  return { x: (w - lw) / 2, y: Math.max(teto, Math.min(h * (est ? .3 : .34) - meia, piso - meia * 2)), w: lw };
+}
+function medirFinal() {                              // a imagem parada (sem 3D) segue a mesma medida
+  const i = q('.logo-parada', fPalco), c = caixaFinal(fPalco.offsetWidth, fPalco.offsetHeight, i.getAttribute('height') / i.getAttribute('width'));
+  fPalco.style.setProperty('--lw', c.w + 'px'); fPalco.style.setProperty('--cy', c.y + c.w * i.getAttribute('height') / i.getAttribute('width') / 2 + 'px');
+}
 let fechou; const fechar = () => fechou ||= criarPo({
   palco: fPalco, cv: q('.po', fPalco), cel, reduzido, volta: true, N: cel ? 50000 : 160000,
-  formas: [{ nome: '', caixa(w, h, raz) { const est = w < 900, lw = Math.min(w * (est ? .7 : .4), 680); return { x: (w - lw) / 2, y: h * (est ? .3 : .34) - lw * raz / 2, w: lw }; } }],
+  formas: [{ nome: '', caixa: caixaFinal }],
   estado: () => ({ f: fFinal, giro: gFinal })
 });
 perto(final, fechar);
+const vigiaFinal = new ResizeObserver(() => { medirFinal(); fechou?.then(p => p?.medir()).catch(() => {}); }); vigiaFinal.observe(fTexto); vigiaFinal.observe(fPalco); medirFinal();
 // com a abertura pronta, as próximas cenas nascem uma de cada vez, nas folgas
 const folga = () => new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 1500 }));
 setTimeout(async () => { for (const f of [nascer, numeros, fechar]) { await folga(); await f().catch(() => {}); } }, 1800);

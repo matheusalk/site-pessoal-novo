@@ -20,9 +20,6 @@ a:focus-visible{outline:1px solid var(--marfim);outline-offset:5px;border-radius
 .marca img{display:block;width:76px;height:auto}
 .rolou .marca{opacity:1;transform:none;visibility:visible}
 .claro .marca img{filter:brightness(.2)}
-.menu{display:none;margin-left:auto;gap:30px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--marfim-2)}
-.menu a{transition:color .25s}
-.claro .menu{color:#55534f}
 .nav .pequeno{margin-left:auto}
 .claro .nav .pequeno,.nav.claro .pequeno{background:var(--tinta);color:var(--folha)}
 
@@ -35,7 +32,7 @@ a:focus-visible{outline:1px solid var(--marfim);outline-offset:5px;border-radius
 @media(hover:hover){
   .botao:hover{background:#fff}.botao:hover .seta{transform:translateX(4px)}
   .botao.pequeno:hover{background:var(--marfim);color:var(--tinta)}
-  .menu a:hover,.fio:hover{color:var(--marfim)}.claro .menu a:hover{color:var(--tinta)}
+  .fio:hover{color:var(--marfim)}
   .fio{transition:background-size .45s var(--solta),color .25s}.fio:hover{background-size:0 1px;background-position:100% calc(100% - 10px)}
 }
 
@@ -93,7 +90,6 @@ h1 em,.folha h2 em{font-family:var(--serifa);font-style:italic;font-weight:400;l
 }
 @media(max-height:700px) and (max-width:899px){.texto{gap:12px;padding-bottom:18px}.apoio{font-size:14px}.acoes{margin-top:12px}.chamada{margin-bottom:10px}}
 @media(min-width:900px){
-  .menu{display:flex}.nav .pequeno{margin-left:0}
   .texto{grid-template-columns:1fr minmax(320px,400px);align-items:end;padding-bottom:clamp(44px,8vh,84px);gap:60px}
   h1{font-size:clamp(3.4rem,min(5.6vw,10.5vh),6.4rem)}
   .rolar{display:flex;position:absolute;left:50%;bottom:28px;translate:-50% 0;flex-direction:column;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza)}
@@ -227,6 +223,8 @@ details p{padding:0 0 26px;font-size:16px;line-height:1.65;color:#4f4d49;max-wid
 .f-texto{position:absolute;inset:auto 0 0;padding:0 var(--lado) calc(46px + env(safe-area-inset-bottom));text-align:center;display:grid;justify-items:center;gap:18px;opacity:0}
 .f-texto h2{margin:0 auto;font-size:clamp(2rem,8.6vw,4.2rem)}
 .f-texto .botao{margin-top:12px}
+/* tela baixa: o texto encolhe e a logo ocupa só o que sobra acima dele (medida em app.js) */
+@media(max-height:680px) and (min-width:560px){.f-texto{gap:10px;padding-bottom:26px}.f-texto h2{font-size:clamp(1.5rem,8vh,3.2rem);max-width:none}.f-texto .apoio{max-width:none;font-size:15px}.f-texto .botao{margin-top:6px;min-height:46px}}
 .rodape{position:relative;z-index:8;background:#08090b;color:var(--marfim-2);padding:44px var(--lado) calc(36px + env(safe-area-inset-bottom));display:grid;gap:22px;border-top:1px solid rgba(236,233,227,.08);font-size:14px}
 .rodape nav{display:flex;flex-wrap:wrap;gap:12px 28px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .rodape p{color:var(--cinza);font-size:13px}
