@@ -151,6 +151,7 @@ function rolar() {
 
   const claro = topos[5].top <= 40 ? false : topos[4].top <= 40 ? true : topos[3].top <= 40 ? zs < .85 : topos[2].top <= 40 ? true : false;
   nav.classList.toggle('claro', claro); nav.classList.toggle('rolou', a > .5); nav.classList.toggle('limpo', z > 0 && topos[4].top > 40);
+  nav.classList.toggle('fim', rf > 2.02);         // celular: no rodapé a logo grande sobe até o botão, e o do WhatsApp já está na tela
 }
 let pedido = 0; addEventListener('scroll', () => { pedido ||= requestAnimationFrame(() => { pedido = 0; rolar(); }); }, { passive: true });
 servicos.forEach((li, i) => q('button', li).addEventListener('click', () => scrollTo({ top: abertura.offsetTop + (AB.ini + (i + .2) * PASSO) * VH, behavior: reduzido ? 'auto' : 'smooth' })));
@@ -242,3 +243,12 @@ const vigiaFinal = new ResizeObserver(() => { medirFinal(); fechou?.then(p => p?
 // com a abertura pronta, as próximas cenas nascem uma de cada vez, nas folgas
 const folga = () => new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 1500 }));
 setTimeout(async () => { for (const f of [nascer, numeros, fechar]) { await folga(); await f().catch(() => {}); } }, 1800);
+
+// botões de diagnóstico: vão direto para a tela da pergunta e acendem as opções, mesmo para quem já está nela
+const lista = q('.motivos'), ancora = q('#convite'); motivos.forEach((b, i) => b.style.setProperty('--i', i));
+for (const l of qa('a[href="#convite"]')) l.addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); scrollTo({ top: Math.ceil(ancora.getBoundingClientRect().top + scrollY), behavior: 'auto' }); rolar();
+  history.replaceState(null, '', '#convite'); (motivos.find(b => b.getAttribute('aria-checked') === 'true') || motivos[0]).focus({ preventScroll: true });
+  lista.classList.remove('chama'); void lista.offsetWidth; lista.classList.add('chama'); setTimeout(() => lista.classList.remove('chama'), 1500);
+});
