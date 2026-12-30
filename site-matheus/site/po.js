@@ -32,7 +32,7 @@ const imagens = (nome, cel) => guardadas[nome] ||= Promise.all(PASSES.map(p => {
 // f acima da última forma = ela se desfaz e o pó atravessa a tela inteira. volta: antes de formar a primeira, o pó vai e volta em onda e circula pela tela (giro, 0 a 1).
 // cor: a primeira imagem da forma é uma foto colorida, mostrada sem luzes. inverte: a forma se desfaz a partir da direita.
 // tinta: pó azul, para fundo claro.
-export async function criarPo({ palco, cv, formas, estado, ativo = () => true, N, cel, reduzido, volta = false, tinta = false }) {
+export async function criarPo({ palco, cv, formas, estado, ativo = () => true, N, cel, leve = false, reduzido, volta = false, tinta = false }) {
   const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false, powerPreference: 'high-performance' });
   R.outputColorSpace = THREE.LinearSRGBColorSpace;
   const prontas = [];
@@ -170,7 +170,7 @@ export async function criarPo({ palco, cv, formas, estado, ativo = () => true, N
   let W = 0, H = 0, dpr = 1;
   function medir(forca) {
     const w = palco.clientWidth, h = palco.clientHeight; if (!w) return;
-    if (w !== W || h !== H) { W = w; H = h; dpr = Math.min(devicePixelRatio || 1, cel ? 2 : 1.75); R.setPixelRatio(dpr); R.setSize(w, h, false); U.uTela.value.set(w, h); criarCampo(w, h); }
+    if (w !== W || h !== H) { W = w; H = h; dpr = Math.min(devicePixelRatio || 1, cel ? (leve ? 1.5 : 2) : 1.75); R.setPixelRatio(dpr); R.setSize(w, h, false); U.uTela.value.set(w, h); criarCampo(w, h); }
     else if (!forca) return;
     for (const p of prontas) p.caixa = p.def.caixa(w, h, p.raz);
     const c = prontas[0].caixa; palco.style.setProperty('--lw', c.w + 'px'); palco.style.setProperty('--cy', c.y + c.w * prontas[0].raz / 2 + 'px');
@@ -198,9 +198,9 @@ export async function criarPo({ palco, cv, formas, estado, ativo = () => true, N
     const lw = prontas[a].caixa.w * (1 - m) + prontas[b].caixa.w * m;
     U.uPx.value = dpr * Math.max(.72, Math.min(1.15, lw / 900 + .2)) * Math.pow(zoom, .6);
   }
-  let t0 = 0, antes = 0, f = null, zoom = 1, morto = false, visivel = true;
+  let t0 = 0, antes = 0, f = null, zoom = 1, morto = false, visivel = true, pedido = 0;
   function quadro(agora) {
-    if (morto) return; requestAnimationFrame(quadro);
+    if (morto) return; pedido = requestAnimationFrame(quadro);
     if (!visivel || document.hidden || !ativo()) { antes = agora; return; }
     if (!t0) { t0 = agora; antes = agora; }
     const dt = Math.min(.033, (agora - antes) / 1000), s = (agora - t0) / 1000; antes = agora;
@@ -216,8 +216,10 @@ export async function criarPo({ palco, cv, formas, estado, ativo = () => true, N
     por(f, zoom); R.render(cena, cam);
   }
   new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(palco);
-  requestAnimationFrame(quadro);
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); morto = true; palco.classList.add('sem3d'); });
+  pedido = requestAnimationFrame(quadro);
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); morto = true; cancelAnimationFrame(pedido); palco.classList.add('sem3d'); dispatchEvent(new Event('scroll')); });
+  // o celular pode desligar o 3D ao trocar de aplicativo e devolver depois: a cena volta de onde estava
+  cv.addEventListener('webglcontextrestored', () => { morto = false; palco.classList.remove('sem3d'); medir(true); cancelAnimationFrame(pedido); pedido = requestAnimationFrame(quadro); dispatchEvent(new Event('scroll')); });
   (async () => { for (const fo of formas.slice(1)) { if (fo.espera) await new Promise(r => setTimeout(r, fo.espera)); const p = await preparar(fo); p.caixa = fo.caixa(W, H, p.raz); for (const t of p.tex) { R.initTexture(t); await new Promise(r => setTimeout(r, 30)); } prontas.push(p); } })().catch(e => console.warn('Símbolos:', e));
   return { medir: () => medir(true), get f() { return f; }, get campo() { return X; } };
 }

@@ -1,9 +1,10 @@
 // Site do Matheus Falkoski: a rolagem conduz os palcos presos, as fotos e o pó.
-import { criarPo } from './po.js?v=24';
+import { criarPo } from './po.js?v=26';
 
 const q = (s, r = document) => r.querySelector(s), qa = (s, r = document) => [...r.querySelectorAll(s)];
 const html = document.documentElement;
 const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches, cel = matchMedia('(max-width: 899px)').matches;
+const leve = /Instagram|FBAN|FBAV/.test(navigator.userAgent);   // navegador de dentro do Instagram e do Facebook: tem menos memória
 const lim = v => Math.min(1, Math.max(0, v)), suave = t => t * t * (3 - 2 * t), faixa = (v, a, b) => lim((v - a) / (b - a)), mix = (a, b, t) => a + (b - a) * t;
 
 // WhatsApp do site (55 + DDD + número)
@@ -108,6 +109,7 @@ function rolar() {
   // 2. serviços: as fotos deslizam e o texto acompanha
   const v = -topos[1].top / VH, b = (a - AB.ini) / PASSO, k = Math.max(0, Math.min(servicos.length - 1, Math.floor(b + .27)));
   fAbertura = faixa(a, .04, .98); halo.style.opacity = (1 - faixa(a, .1, .7)).toFixed(3);
+  retrato.style.opacity = palco.classList.contains('sem3d') ? (1 - faixa(a, .1, .6)).toFixed(3) : '';   // sem 3D a foto sai de cena por transparência
   trocarFotos(b, v);
   sCena.classList.toggle('viva', a > AB.ini - .38 && v < .45); sCena.style.opacity = (1 - faixa(v, .22, .5)).toFixed(3);
   if (k !== servico) { servico = k; servicos.forEach((li, i) => { li.classList.toggle('aberto', i === k); q('button', li).setAttribute('aria-current', i === k); }); }
@@ -199,7 +201,7 @@ document.fonts?.ready.then(medirTudo); addEventListener('load', medirTudo); addE
 let quadros0 = 0;
 const abrir = async n => { const i = new Image(); i.src = `assets/retrato-${n}${cel ? '-cel' : ''}.webp?v=24`; await i.decode(); return i; };
 criarPo({
-  palco, cv: q('.po', palco), cel, reduzido, N: cel ? 70000 : 200000,
+  palco, cv: q('.po', palco), cel, leve, reduzido, N: cel ? 70000 : 200000,
   ativo() {
     const f = pos?.f ?? 0, solto = fAbertura > 0 || f > 0; palco.classList.toggle('solto', !!pos && solto && quadros0 > 3);
     return !cobreAbertura && (quadros0++ < 6 || solto && !(fAbertura >= 1 && f >= 1));
@@ -213,12 +215,12 @@ Promise.race([Promise.all([retrato.decode().catch(() => {}), document.fonts?.rea
 const perto = (el, f) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); f().catch(err => console.warn('Sem 3D:', err)); } }, { rootMargin: '100% 0px' }).observe(el);
 // o de "Um caminho" nasce com a página parada, logo depois da abertura; se a pessoa correr, nasce ao chegar perto
 let nasceu; const nascer = () => nasceu ||= (async () => { poCaminho = await criarPo({
-  palco: lCena, cv: q('.po', lCena), cel, reduzido, N: cel ? 60000 : 170000, ativo: () => caminhoVivo,
+  palco: lCena, cv: q('.po', lCena), cel, leve, reduzido, N: cel ? 60000 : 170000, ativo: () => caminhoVivo,
   formas: ['funil', 'lupa', 'barras'].map(n => simbolo(n, vagaL, lCena, fl)), estado: () => ({ f: fCaminho, zoom: zCaminho })
 }); })();
 perto(vPalco, nascer);
 let comNumeros; const numeros = () => comNumeros ||= (async () => { poMetodo = await criarPo({
-  palco: eCena, cv: q('.po', eCena), cel, reduzido, tinta: true, N: cel ? 32000 : 80000, ativo: () => metodoVivo,
+  palco: eCena, cv: q('.po', eCena), cel, leve, reduzido, tinta: true, N: cel ? 32000 : 80000, ativo: () => metodoVivo,
   formas: ['1', '2', '3'].map(n => ({ nome: n, imagens: pintarNumero(n), caixa: (w, h, raz) => { let x = 0, y = 0; for (let e = num; e && e !== eCena; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } const nh = Math.min(num.offsetHeight * .94, num.offsetWidth * raz); return { x, y: y + (num.offsetHeight - nh) / 2, w: nh / raz }; } })),
   estado: () => ({ f: fMetodo })
 }); eCena.classList.add('compo'); })();
@@ -234,7 +236,7 @@ function medirFinal() {                              // a imagem parada (sem 3D)
   fPalco.style.setProperty('--lw', c.w + 'px'); fPalco.style.setProperty('--cy', c.y + c.w * i.getAttribute('height') / i.getAttribute('width') / 2 + 'px');
 }
 let fechou; const fechar = () => fechou ||= criarPo({
-  palco: fPalco, cv: q('.po', fPalco), cel, reduzido, volta: true, N: cel ? 50000 : 160000,
+  palco: fPalco, cv: q('.po', fPalco), cel, leve, reduzido, volta: true, N: cel ? 50000 : 160000,
   formas: [{ nome: '', caixa: caixaFinal }],
   estado: () => ({ f: fFinal, giro: gFinal })
 });
@@ -242,13 +244,19 @@ perto(final, fechar);
 const vigiaFinal = new ResizeObserver(() => { medirFinal(); fechou?.then(p => p?.medir()).catch(() => {}); }); vigiaFinal.observe(fTexto); vigiaFinal.observe(fPalco); medirFinal();
 // com a abertura pronta, as próximas cenas nascem uma de cada vez, nas folgas
 const folga = () => new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 1500 }));
-setTimeout(async () => { for (const f of [nascer, numeros, fechar]) { await folga(); await f().catch(() => {}); } }, 1800);
+if (!leve) setTimeout(async () => { for (const f of [nascer, numeros, fechar]) { await folga(); await f().catch(() => {}); } }, 1800);
 
 // botões de diagnóstico: vão direto para a tela da pergunta e acendem as opções, mesmo para quem já está nela
 const lista = q('.motivos'), ancora = q('#convite'); motivos.forEach((b, i) => b.style.setProperty('--i', i));
 for (const l of qa('a[href="#convite"]')) l.addEventListener('click', e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault(); scrollTo({ top: Math.ceil(ancora.getBoundingClientRect().top + scrollY), behavior: 'auto' }); rolar();
-  history.replaceState(null, '', '#convite'); (motivos.find(b => b.getAttribute('aria-checked') === 'true') || motivos[0]).focus({ preventScroll: true });
+  (motivos.find(b => b.getAttribute('aria-checked') === 'true') || motivos[0]).focus({ preventScroll: true });
   lista.classList.remove('chama'); void lista.offsetWidth; lista.classList.add('chama'); setTimeout(() => lista.classList.remove('chama'), 1500);
+});
+
+// links internos rolam sem escrever o #trecho no endereço: assim o link copiado ou recarregado abre no topo
+for (const l of qa('a[href^="#"]:not([href="#convite"])')) l.addEventListener('click', e => {
+  const h = l.getAttribute('href'); if (h.length < 2 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); scrollTo({ top: Math.ceil(q(h).getBoundingClientRect().top + scrollY), behavior: 'auto' }); rolar();
 });

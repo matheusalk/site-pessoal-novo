@@ -6,10 +6,19 @@
 <title>Matheus Falkoski | Gestor de tráfego pago, funil e IA</title>
 <meta name="description" content="Matheus Falkoski, gestor de tráfego. Anúncios, análise de funil, inteligência artificial e sites, com diagnóstico gratuito pelo WhatsApp.">
 <meta name="theme-color" content="#0a0b0d">
+<link rel="icon" href="favicon.ico?v=1" sizes="48x48">
+<link rel="icon" type="image/png" href="assets/icone-192.png?v=1" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/icone-180.png?v=1">
+<script>
+// o site abre sempre no topo: não retoma a rolagem antiga nem obedece a um #trecho guardado no link
+history.scrollRestoration = 'manual';
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+addEventListener('pageshow', e => { if (!e.persisted) scrollTo(0, 0); }, { once: true });
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Instrument+Serif:ital@1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=25">
+<link rel="stylesheet" href="estilo.css?v=26">
 <script>
 if (/(^|\.)matheusfalkoskiads\.com$|^matheusfalkoski\.vercel\.app$/.test(location.hostname)) {
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
@@ -202,6 +211,21 @@ if (/(^|\.)matheusfalkoskiads\.com$|^matheusfalkoski\.vercel\.app$/.test(locatio
       </div>
     </div>
   </section>
+  <!-- 8. CURSO GRATUITO: para quem ainda não vai chamar -->
+  <section class="curso" id="curso">
+    <div data-surge>
+      <p class="rotulo">08 — Curso gratuito</p>
+      <h2>Prefere aprender <em>antes</em>?</h2>
+      <p class="apoio">São 4 aulas gravadas para donos de empresa, sobre tráfego pago, inteligência artificial, funil de vendas e atendimento.</p>
+      <a class="botao" href="https://falk-agencia.vercel.app/curso">Quero o curso gratuito <span class="seta" aria-hidden="true">→</span></a>
+    </div>
+    <ul class="aulas" data-surge>
+      <li><img src="assets/curso/aula-1.webp" alt="Aula 1: Tráfego pago" width="560" height="840" loading="lazy"></li>
+      <li><img src="assets/curso/aula-2.webp" alt="Aula 2: Inteligência artificial" width="560" height="840" loading="lazy"></li>
+      <li><img src="assets/curso/aula-3.webp" alt="Aula 3: Funil de vendas" width="560" height="840" loading="lazy"></li>
+      <li><img src="assets/curso/aula-4.webp" alt="Aula 4: Atendimento e fechamento" width="560" height="840" loading="lazy"></li>
+    </ul>
+  </section>
 </main>
 
 <footer class="rodape">
@@ -210,6 +234,6 @@ if (/(^|\.)matheusfalkoskiads\.com$|^matheusfalkoski\.vercel\.app$/.test(locatio
   </nav>
   <p>Matheus Falkoski, gestor de tráfego</p>
 </footer>
-<script type="module" src="app.js?v=25"></script>
+<script type="module" src="app.js?v=26"></script>
 </body>
 </html>

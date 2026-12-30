@@ -391,3 +391,19 @@ h1{font-size:clamp(1.9rem,9.6vw,3.3rem)}
 @keyframes acende{40%{background:rgba(236,233,227,.3);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95)}}
 .motivos.chama button{animation:acende .9s calc(var(--i,0)*90ms) ease-out}
 @media(prefers-reduced-motion:reduce){.motivos.chama button{animation:acende .9s ease-out!important}}
+
+/* sem 3D (o celular não tem, ou desligou): imagens paradas no lugar do pó */
+.compo.sem3d .num{background:linear-gradient(165deg,#c5c9d1 0%,#5d626c 38%,#23252a 58%,#9aa0ab 100%);-webkit-background-clip:text;background-clip:text}
+.l-cena.sem3d .vaga{background:url(assets/simbolos/parado-funil.webp) center/contain no-repeat}
+.l-cena.sem3d:has(.estacoes li:nth-child(2).agora) .vaga{background-image:url(assets/simbolos/parado-lupa.webp)}
+.l-cena.sem3d:has(.estacoes li:nth-child(3).agora) .vaga{background-image:url(assets/simbolos/parado-barras.webp)}
+/* chamada do curso gratuito, depois do final */
+.curso{position:relative;z-index:8;background:#0d0f14;border-top:1px solid rgba(236,233,227,.08);padding:clamp(72px,10vw,130px) var(--lado);display:grid;gap:44px}
+.curso .rotulo{color:var(--marfim-2)}
+.curso .apoio{margin-top:20px;max-width:40ch}
+.curso .botao{margin-top:28px}
+.aulas{display:grid;grid-template-columns:1fr 1fr;gap:12px;list-style:none;margin:0;padding:0}
+.aulas img{display:block;width:100%;height:auto;border-radius:8px}
+@media(max-width:559px){.curso .botao{width:100%}}
+@media(min-width:560px){.aulas{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:900px){.curso{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(48px,6vw,110px);align-items:center}.curso h2{font-size:clamp(2.4rem,3.9vw,4rem)}}
